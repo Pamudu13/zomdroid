@@ -280,7 +280,8 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
             branch = branchOverride != null ? branchOverride : "public";
             buildLabel = branchOverride != null ? branchOverride : "manifest";
         } else {
-            boolean is42 = buildToggle.getCheckedButtonId() == R.id.btn_build_42;
+            int checked = buildToggle.getCheckedButtonId();
+            boolean is42 = checked == R.id.btn_build_42;
             // As of the 2026-07-29 42.20 release: TIS renamed the old rolling beta ("unstable") to
             // "outdatedunstable" and stopped updating it, moved Build 42 onto public (so public now
             // *is* whatever the newest 42.x is, tracking it automatically as TIS ships more), and
@@ -289,6 +290,11 @@ public class SteamDownloadFragment extends Fragment implements SteamDownloadStat
             // time — don't hardcode from a screenshot again, branches get reshuffled without notice.
             branch = is42 ? "public" : "legacy41";
             buildLabel = is42 ? "42" : "41";
+            if (checked == R.id.btn_build_40) {
+                // Build 40 ("Classic Zomboid") lives on the legacy40 beta branch.
+                branch = "legacy40";
+                buildLabel = "40";
+            }
         }
 
         SteamDownloadState st = SteamDownloadState.get();

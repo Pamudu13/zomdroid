@@ -127,6 +127,25 @@ public class SteamGameDownloader implements Runnable, Cancellable {
         return downloader;
     }
 
+    /**
+     * Writes "size<TAB>path" for every file in the depot to zomdroid_file_sizes.txt in the download
+     * folder, before any file is fetched. Used to plan which files an Android install can drop
+     * (size audit for the reduced-storage install). Best effort: a failure here never stops a download.
+     */
+    private void writeFileSizeList(File outDir, List<FileData> files) {
+        try (java.io.PrintWriter w = new java.io.PrintWriter(new java.io.OutputStreamWriter(
+                new java.io.FileOutputStream(new File(outDir, "zomdroid_file_sizes.txt")),
+                java.nio.charset.StandardCharsets.UTF_8))) {
+            w.println("# branch=" + branch + " build=" + buildLabel);
+            for (FileData f : files) {
+                if (f.getFlags().contains(EDepotFileFlag.Directory)) continue;
+                w.println(f.getTotalSize() + "\t" + f.getFileName());
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Could not write the file size list", e);
+        }
+    }
+
     private String outputRelative(FileData file) {
         return libraryPack == null ? sanitizeRel(file.getFileName())
                 : libraryPack.selectedName(file.getFileName());
@@ -561,6 +580,7 @@ public class SteamGameDownloader implements Runnable, Cancellable {
                 if (!f.getFlags().contains(EDepotFileFlag.Directory)) totalBytes += f.getTotalSize();
             }
             progress("Manifest OK: " + files.size() + " files, " + (totalBytes / (1024 * 1024)) + " MB. Downloading...");
+            if (libraryPack == null) writeFileSizeList(outDir, files);
 
             // Resume: skip files already fully downloaded in a previous run of this same build.
             File doneListFile = new File(outDir, ".zomdroid_complete_" + depot + "_" + Long.toUnsignedString(gid));

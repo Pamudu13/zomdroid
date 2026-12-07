@@ -155,6 +155,14 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="@string/steam_dl_build_41"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_build_40"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/steam_dl_build_40"/>
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <CheckBox
